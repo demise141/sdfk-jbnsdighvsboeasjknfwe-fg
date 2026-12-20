@@ -3199,116 +3199,6 @@ local ESPSection = Esp_Tab:AddSection({
     Name = 'Skeleton ESP'
 })
 
-local SkeletonESPEnabled = false
-local SkeletonConnections = {}
-local SkeletonDrawings = {}
-
-local R15Joints = {
-    {"Head", "UpperTorso"},
-    {"UpperTorso", "LowerTorso"},
-    {"UpperTorso", "LeftUpperArm"},
-    {"LeftUpperArm", "LeftLowerArm"},
-    {"LeftLowerArm", "LeftHand"},
-    {"UpperTorso", "RightUpperArm"},
-    {"RightUpperArm", "RightLowerArm"},
-    {"RightLowerArm", "RightHand"},
-    {"LowerTorso", "LeftUpperLeg"},
-    {"LeftUpperLeg", "LeftLowerLeg"},
-    {"LeftLowerLeg", "LeftFoot"},
-    {"LowerTorso", "RightUpperLeg"},
-    {"RightUpperLeg", "RightLowerLeg"},
-    {"RightLowerLeg", "RightFoot"}
-}
-
-local R6Joints = {
-    {"Head", "Torso"},
-    {"Torso", "Left Arm"},
-    {"Torso", "Right Arm"},
-    {"Torso", "Left Leg"},
-    {"Torso", "Right Leg"}
-}
-
-local function clearSkeleton(plr)
-    if SkeletonDrawings[plr] then
-        for _, line in ipairs(SkeletonDrawings[plr]) do
-            pcall(function() line:Remove() end)
-        end
-        SkeletonDrawings[plr] = nil
-    end
-end
-
-local function createSkeleton(plr)
-    clearSkeleton(plr)
-    if plr == game:GetService("Players").LocalPlayer then return end
-    local lines = {}
-    for i = 1, 14 do
-        local line = Drawing.new("Line")
-        line.Visible = false
-        line.Color = Color3.fromRGB(32, 220, 110)
-        line.Thickness = 1.5
-        line.Transparency = 1
-        lines[i] = line
-    end
-    SkeletonDrawings[plr] = lines
-end
-ESPSection:AddToggle({
-    Name = 'Skeleton ESP',
-    Default = false,
-    Callback = function(Value)
-        SkeletonESPEnabled = Value
-        local Players = game:GetService("Players")
-        local RunService = game:GetService("RunService")
-        local Camera = workspace.CurrentCamera
-
-        if Value then
-            for , plr in ipairs(Players:GetPlayers()) do
-                createSkeleton(plr)
-            end
-            SkeletonConnections.Added = Players.PlayerAdded:Connect(createSkeleton)
-            SkeletonConnections.Removing = Players.PlayerRemoving:Connect(clearSkeleton)
-            SkeletonConnections.Render = RunService.RenderStepped:Connect(function()
-                for plr, lines in pairs(SkeletonDrawings) do
-                    local char = plr.Character
-                    local hum = char and char:FindFirstChildOfClass("Humanoid")
-                    if char and hum and hum.Health > 0 then
-                        local joints = (hum.RigType == Enum.HumanoidRigType.R15) and R15Joints or R6Joints
-                        for i, line in ipairs(lines) do
-                            local joint = joints[i]
-                            local p1 = joint and char:FindFirstChild(joint[1])
-                            local p2 = joint and char:FindFirstChild(joint[2])
-                            if p1 and p2 then
-                                local pos1, vis1 = Camera:WorldToViewportPoint(p1.Position)
-                                local pos2, vis2 = Camera:WorldToViewportPoint(p2.Position)
-                                if vis1 and vis2 then
-                                    line.From = Vector2.new(pos1.X, pos1.Y)
-                                    line.To = Vector2.new(pos2.X, pos2.Y)
-                                    line.Visible = true
-                                else
-                                    line.Visible = false
-                                end
-                            else
-                                line.Visible = false
-                            end
-                        end
-                    else
-                        for , line in ipairs(lines) do
-                            line.Visible = false
-                        end
-                    end
-                end
-            end)
-        else
-            for , conn in pairs(SkeletonConnections) do
-                pcall(function() conn:Disconnect() end)
-            end
-            SkeletonConnections = {}
-            for plr,  in pairs(SkeletonDrawings) do
-                clearSkeleton(plr)
-            end
-        end
-    end
-})
-
 local v650 = v646:MakeTab({
 	Name = 'Explosions',
 	Icon = 'rbxassetid://17837704089',
@@ -9529,4 +9419,101 @@ task.spawn(function()
             end
         end
     end
-end)
+		
+local orionGui
+    for _, container in ipairs(containers) do
+        if container and container:FindFirstChild("Orion") then
+            orionGui = container:FindFirstChild("Orion")
+            break
+        end
+    end
+
+    if orionGui then
+        local mainFrame = orionGui:FindFirstChildWhichIsA("Frame", true)
+        local promptOpen = false
+
+        local function showUnloadPrompt()
+            if promptOpen then return end
+            promptOpen = true
+
+            local overlay = Instance.new("Frame")
+            overlay.Name = "UnloadPrompt"
+            overlay.Size = UDim2.new(0, 270, 0, 125)
+            overlay.Position = UDim2.new(0.5, -135, 0.5, -62)
+            overlay.BackgroundColor3 = Color3.fromRGB(8, 8, 10)
+            overlay.BorderSizePixel = 0
+            overlay.ZIndex = 999
+            overlay.Parent = orionGui
+
+            local corner = Instance.new("UICorner", overlay)
+            corner.CornerRadius = UDim.new(0, 8)
+
+            local stroke = Instance.new("UIStroke", overlay)
+            stroke.Color = Color3.fromRGB(16, 145, 65)
+            stroke.Thickness = 1.5
+
+            local title = Instance.new("TextLabel")
+            title.Size = UDim2.new(1, 0, 0, 45)
+            title.Position = UDim2.new(0, 0, 0, 10)
+            title.BackgroundTransparency = 1
+            title.Text = "Unload Script?"
+            title.TextColor3 = Color3.fromRGB(235, 250, 240)
+            title.Font = Enum.Font.GothamBold
+            title.TextSize = 16
+            title.ZIndex = 1000
+            title.Parent = overlay
+
+            local confirmBtn = Instance.new("TextButton")
+            confirmBtn.Size = UDim2.new(0, 110, 0, 36)
+            confirmBtn.Position = UDim2.new(0, 18, 1, -48)
+            confirmBtn.BackgroundColor3 = Color3.fromRGB(12, 90, 42)
+            confirmBtn.Text = "Confirm"
+            confirmBtn.TextColor3 = Color3.fromRGB(235, 250, 240)
+            confirmBtn.Font = Enum.Font.GothamSemibold
+            confirmBtn.TextSize = 14
+            confirmBtn.ZIndex = 1000
+            confirmBtn.Parent = overlay
+            Instance.new("UICorner", confirmBtn).CornerRadius = UDim.new(0, 6)
+
+            local cancelBtn = Instance.new("TextButton")
+            cancelBtn.Size = UDim2.new(0, 110, 0, 36)
+            cancelBtn.Position = UDim2.new(1, -128, 1, -48)
+            cancelBtn.BackgroundColor3 = Color3.fromRGB(24, 24, 28)
+            cancelBtn.Text = "Cancel"
+            cancelBtn.TextColor3 = Color3.fromRGB(200, 210, 205)
+            cancelBtn.Font = Enum.Font.GothamSemibold
+            cancelBtn.TextSize = 14
+            cancelBtn.ZIndex = 1000
+            cancelBtn.Parent = overlay
+            Instance.new("UICorner", cancelBtn).CornerRadius = UDim.new(0, 6)
+
+            confirmBtn.MouseButton1Click:Connect(function()
+                SkeletonESPEnabled = false
+                for _, conn in pairs(SkeletonConnections) do
+                    pcall(function() conn:Disconnect() end)
+                end
+                for plr, _ in pairs(SkeletonDrawings) do
+                    clearSkeleton(plr)
+                end
+                orionGui:Destroy()
+            end)
+
+            cancelBtn.MouseButton1Click:Connect(function()
+                overlay:Destroy()
+                promptOpen = false
+            end)
+        end
+
+        for _, btn in ipairs(orionGui:GetDescendants()) do
+            if (btn:IsA("TextButton") or btn:IsA("ImageButton")) and btn.AbsoluteSize.X > 15 and btn.AbsoluteSize.X < 40 then
+                if btn.AbsolutePosition.X > (mainFrame.AbsolutePosition.X + mainFrame.AbsoluteSize.X - 65)
+                    and btn.AbsolutePosition.Y < (mainFrame.AbsolutePosition.Y + 55) then
+                    btn.MouseButton1Click:Connect(function()
+                        if mainFrame then mainFrame.Visible = true end
+                        showUnloadPrompt()
+                    end)
+                end
+            end
+        end
+    end
+	end)
