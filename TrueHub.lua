@@ -9380,3 +9380,30 @@ task.spawn(function()
 end)
 _LocalPlayer.CharacterAdded:Connect(reconnect)
 u3:Init()
+u3:Init()
+
+task.spawn(function()
+    task.wait(1)
+    local gui = game:GetService("CoreGui"):FindFirstChild("Orion") or game:GetService("Players").LocalPlayer:WaitForChild("PlayerGui"):FindFirstChild("Orion")
+    if not gui then return end
+
+    local function styleElement(obj)
+        if obj:IsA("Frame") then
+            if obj.BackgroundColor3 == Color3.fromRGB(0, 162, 255) or obj.BackgroundColor3 == Color3.fromRGB(9, 137, 207) then
+                obj.BackgroundColor3 = Color3.fromRGB(16, 130, 60)
+            elseif obj.Name == "SliderBar" or (obj.Parent and obj.Parent.Name == "Slider") then
+                obj.BackgroundColor3 = Color3.fromRGB(25, 25, 28)
+                obj.BackgroundTransparency = 0.5
+            end
+        end
+    end
+
+    for _, v in ipairs(gui:GetDescendants()) do
+        styleElement(v)
+        if v:IsA("Frame") then
+            v:GetPropertyChangedSignal("BackgroundColor3"):Connect(function()
+                styleElement(v)
+            end)
+        end
+    end
+end)
