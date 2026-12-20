@@ -3195,6 +3195,119 @@ Esp_Tab = v646:MakeTab({
 	Icon = 'rbxassetid://7733774602',
 	PremiumOnly = false,
 })
+local ESPSection = Esp_Tab:AddSection({
+    Name = 'Skeleton ESP'
+})
+
+local SkeletonESPEnabled = false
+local SkeletonConnections = {}
+local SkeletonDrawings = {}
+
+local R15Joints = {
+    {"Head", "UpperTorso"},
+    {"UpperTorso", "LowerTorso"},
+    {"UpperTorso", "LeftUpperArm"},
+    {"LeftUpperArm", "LeftLowerArm"},
+    {"LeftLowerArm", "LeftHand"},
+    {"UpperTorso", "RightUpperArm"},
+    {"RightUpperArm", "RightLowerArm"},
+    {"RightLowerArm", "RightHand"},
+    {"LowerTorso", "LeftUpperLeg"},
+    {"LeftUpperLeg", "LeftLowerLeg"},
+    {"LeftLowerLeg", "LeftFoot"},
+    {"LowerTorso", "RightUpperLeg"},
+    {"RightUpperLeg", "RightLowerLeg"},
+    {"RightLowerLeg", "RightFoot"}
+}
+
+local R6Joints = {
+    {"Head", "Torso"},
+    {"Torso", "Left Arm"},
+    {"Torso", "Right Arm"},
+    {"Torso", "Left Leg"},
+    {"Torso", "Right Leg"}
+}
+
+local function clearSkeleton(plr)
+    if SkeletonDrawings[plr] then
+        for _, line in ipairs(SkeletonDrawings[plr]) do
+            pcall(function() line:Remove() end)
+        end
+        SkeletonDrawings[plr] = nil
+    end
+end
+
+local function createSkeleton(plr)
+    clearSkeleton(plr)
+    if plr == game:GetService("Players").LocalPlayer then return end
+    local lines = {}
+    for i = 1, 14 do
+        local line = Drawing.new("Line")
+        line.Visible = false
+        line.Color = Color3.fromRGB(32, 220, 110)
+        line.Thickness = 1.5
+        line.Transparency = 1
+        lines[i] = line
+    end
+    SkeletonDrawings[plr] = lines
+end
+ESPSection:AddToggle({
+    Name = 'Skeleton ESP',
+    Default = false,
+    Callback = function(Value)
+        SkeletonESPEnabled = Value
+        local Players = game:GetService("Players")
+        local RunService = game:GetService("RunService")
+        local Camera = workspace.CurrentCamera
+
+        if Value then
+            for , plr in ipairs(Players:GetPlayers()) do
+                createSkeleton(plr)
+            end
+            SkeletonConnections.Added = Players.PlayerAdded:Connect(createSkeleton)
+            SkeletonConnections.Removing = Players.PlayerRemoving:Connect(clearSkeleton)
+            SkeletonConnections.Render = RunService.RenderStepped:Connect(function()
+                for plr, lines in pairs(SkeletonDrawings) do
+                    local char = plr.Character
+                    local hum = char and char:FindFirstChildOfClass("Humanoid")
+                    if char and hum and hum.Health > 0 then
+                        local joints = (hum.RigType == Enum.HumanoidRigType.R15) and R15Joints or R6Joints
+                        for i, line in ipairs(lines) do
+                            local joint = joints[i]
+                            local p1 = joint and char:FindFirstChild(joint[1])
+                            local p2 = joint and char:FindFirstChild(joint[2])
+                            if p1 and p2 then
+                                local pos1, vis1 = Camera:WorldToViewportPoint(p1.Position)
+                                local pos2, vis2 = Camera:WorldToViewportPoint(p2.Position)
+                                if vis1 and vis2 then
+                                    line.From = Vector2.new(pos1.X, pos1.Y)
+                                    line.To = Vector2.new(pos2.X, pos2.Y)
+                                    line.Visible = true
+                                else
+                                    line.Visible = false
+                                end
+                            else
+                                line.Visible = false
+                            end
+                        end
+                    else
+                        for , line in ipairs(lines) do
+                            line.Visible = false
+                        end
+                    end
+                end
+            end)
+        else
+            for , conn in pairs(SkeletonConnections) do
+                pcall(function() conn:Disconnect() end)
+            end
+            SkeletonConnections = {}
+            for plr,  in pairs(SkeletonDrawings) do
+                clearSkeleton(plr)
+            end
+        end
+    end
+})
 
 local v650 = v646:MakeTab({
 	Name = 'Explosions',
