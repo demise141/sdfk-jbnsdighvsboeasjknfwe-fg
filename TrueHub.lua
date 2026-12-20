@@ -9380,30 +9380,40 @@ task.spawn(function()
 end)
 _LocalPlayer.CharacterAdded:Connect(reconnect)
 u3:Init()
-u3:Init()
 
 task.spawn(function()
-    task.wait(1)
-    local gui = game:GetService("CoreGui"):FindFirstChild("Orion") or game:GetService("Players").LocalPlayer:WaitForChild("PlayerGui"):FindFirstChild("Orion")
-    if not gui then return end
+    task.wait(1.5)
+    local containers = {game:GetService("CoreGui"), game:GetService("Players").LocalPlayer:FindFirstChild("PlayerGui")}
+    if type(gethui) == "function" then
+        table.insert(containers, 1, gethui())
+    end
 
     local function styleElement(obj)
-        if obj:IsA("Frame") then
-            if obj.BackgroundColor3 == Color3.fromRGB(0, 162, 255) or obj.BackgroundColor3 == Color3.fromRGB(9, 137, 207) then
+        if obj:IsA("Frame") or obj:IsA("ImageLabel") then
+            local c = obj.BackgroundColor3
+            -- Detect any blue toggle box (Blue channel noticeably higher than Red)
+            if c.B > c.R + 0.25 and c.B > 0.5 then
                 obj.BackgroundColor3 = Color3.fromRGB(16, 130, 60)
-            elseif obj.Name == "SliderBar" or (obj.Parent and obj.Parent.Name == "Slider") then
+            -- Detect light grey / white slider fill bar
+            elseif c.R > 0.7 and c.G > 0.7 and c.B > 0.7 and obj.BackgroundTransparency < 0.4 then
                 obj.BackgroundColor3 = Color3.fromRGB(25, 25, 28)
                 obj.BackgroundTransparency = 0.5
             end
         end
     end
 
-    for _, v in ipairs(gui:GetDescendants()) do
-        styleElement(v)
-        if v:IsA("Frame") then
-            v:GetPropertyChangedSignal("BackgroundColor3"):Connect(function()
-                styleElement(v)
-            end)
+    for _, container in ipairs(containers) do
+        if container then
+            for _, v in ipairs(container:GetDescendants()) do
+                if v:FindFirstAncestor("Orion") or v.Name == "Orion" then
+                    styleElement(v)
+                    if v:IsA("Frame") or v:IsA("ImageLabel") then
+                        v:GetPropertyChangedSignal("BackgroundColor3"):Connect(function()
+                            styleElement(v)
+                        end)
+                    end
+                end
+            end
         end
     end
 end)
