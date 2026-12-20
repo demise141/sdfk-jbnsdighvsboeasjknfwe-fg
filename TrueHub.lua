@@ -1,4 +1,4 @@
-print('discord.gg/25ms was here')
+print('Demise was here')
 local _Players = game:GetService('Players')
 local u3 = loadstring(game:HttpGet('http://you.whimper.xyz/sources/blitz/orionx'))()
 local _Debris = game:GetService('Debris')
@@ -66,12 +66,12 @@ function Type(p31)
 end
 
 local function u33(p32)
-	u3:MakeNotification({
-		Name = 'Bliz_T HUB',
-		Content = p32,
-		Image = 'rbxassetid://16570630989',
-		Time = 5,
-	})
+    u3:MakeNotification({
+        Name = 'True Hub',
+        Content = p32,
+        Image = 'rbxassetid://16570630989',
+        Time = 5,
+    })
 end
 
 function IsSolara()
@@ -1903,7 +1903,7 @@ local function u423(p414, p415, p416, p417)
 				elseif v419 == ':unloopkill' then
 					_G.DevLoopKillCMD = false
 				elseif v419 == ':reveal' then
-					u24:FireServer('/w ' .. p416 .. " I'm using Bliz_T GUI!", 'All')
+					u24:FireServer('/w ' .. p416 .. " I'm using True Hub GUI!", 'All')
 				elseif v419 == ':chat' then
 					local v421 = nil
 
@@ -2136,7 +2136,7 @@ function SetKunaiToyAntiKick(p460)
 		local u471 = nil
 		local u472 = nil
 		local u473 = {
-			'Bliz_T HUB is the best!',
+			'True Hub is the best!',
 			'Hi!',
 			'Your avatar is so pretty!',
 			'Try VHS or VerbalHub too!',
@@ -3151,12 +3151,12 @@ end
 
 local v645 = u3
 v645.Themes.Default = {
-    Main = Color3.fromRGB(10, 10, 12),
-    Second = Color3.fromRGB(22, 95, 68),
-    Stroke = Color3.fromRGB(60, 220, 160),
-    Divider = Color3.fromRGB(45, 160, 115),
-    Text = Color3.fromRGB(240, 255, 248),
-    TextDark = Color3.fromRGB(150, 200, 180)
+    Main = Color3.fromRGB(8, 8, 10),
+    Second = Color3.fromRGB(4, 38, 18),
+    Stroke = Color3.fromRGB(10, 115, 50),
+    Divider = Color3.fromRGB(8, 75, 34),
+    Text = Color3.fromRGB(235, 250, 240),
+    TextDark = Color3.fromRGB(115, 165, 135)
 }
 local v646 = u3.MakeWindow(v645, {
 	Name = 'True Hub | Scripts',
@@ -3236,19 +3236,9 @@ local v657 = v646:MakeTab({
 	Icon = 'rbxassetid://7733917120',
 	PremiumOnly = false,
 })
-local u658 = v646:MakeTab({
-	Name = 'Discord Server',
-	Icon = 'rbxassetid://16570630989',
-	PremiumOnly = false,
-})
+
 local v659 = v646:MakeTab({
 	Name = 'Config',
-	Icon = 'rbxassetid://7734053495',
-	PremiumOnly = false,
-})
-
-v646:MakeTab({
-	Name = 'Premium Info',
 	Icon = 'rbxassetid://7734053495',
 	PremiumOnly = false,
 })
@@ -3258,24 +3248,6 @@ local v660 = v646:MakeTab({
 	Icon = 'rbxassetid://7733687281',
 	PremiumOnly = false,
 })
-local u661 = nil
-
-task.spawn(function()
-
-	local v664 = u658:AddSection({
-		Name = 'Discord Server',
-	})
-	local u661 = "https://discord.gg/25ms"
-	v664:AddLabel(u661)
-	v664:AddButton({
-		Name = 'Copy Discord Server Link',
-		Callback = function()
-			setclipboard(u661)
-			u33('Copied to your clipboard')
-		end,
-	})
-	v664:AddLabel('Join my discord server to see updates!')
-end)
 
 local v665 = v660:AddSection({
 	Name = '1# Medal credits',
